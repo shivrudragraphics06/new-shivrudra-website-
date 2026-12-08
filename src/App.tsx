@@ -5,7 +5,7 @@ import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { Link } from "@/components/AppLink";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
-import { SITE_TAGLINE } from "@/data/site";
+import { CONTACT, SITE_TAGLINE } from "@/data/site";
 import { AdminPage } from "@/routes/admin";
 import { AboutPage } from "@/routes/about";
 import { ClientsPage } from "@/routes/clients";
@@ -18,6 +18,10 @@ import { LogoDesignPage } from "@/routes/logo-design";
 import { ProductDetailPage } from "@/routes/products.$productSlug";
 import { CategoryProductsPage, ServiceDetail } from "@/routes/services.$slug";
 import { ServicesPage } from "@/routes/services.index";
+
+const SHOW_COMING_SOON = true;
+const COMING_SOON_TITLE = "Coming Soon - Shivrudra Graphics Pvt Ltd";
+const COMING_SOON_DESCRIPTION = "Our website will be back soon.";
 
 const STATIC_TITLES: Record<string, string> = {
   "/": "Shivrudra Graphics Pvt Ltd - Printing, Branding & LED Signage in Pune",
@@ -53,21 +57,47 @@ function setMeta(nameOrProperty: "name" | "property", key: string, content: stri
   element.content = content;
 }
 
-function usePageMeta(pathname: string) {
+function usePageMeta(pathname: string, showComingSoon: boolean) {
   useEffect(() => {
     if (pathname === "/shivrudra_graphics-myadmin" || pathname.startsWith("/shivrudra_graphics-myadmin/")) return;
 
-    const title = STATIC_TITLES[pathname] ?? "Shivrudra Graphics Pvt Ltd";
-    const description =
-      pathname === "/" ? `ISO 9001:2015 Certified. ${SITE_TAGLINE} in Pune.` : SITE_TAGLINE;
+    const title = showComingSoon
+      ? COMING_SOON_TITLE
+      : (STATIC_TITLES[pathname] ?? "Shivrudra Graphics Pvt Ltd");
+    let description = SITE_TAGLINE;
+    if (showComingSoon) description = COMING_SOON_DESCRIPTION;
+    else if (pathname === "/") description = `ISO 9001:2015 Certified. ${SITE_TAGLINE} in Pune.`;
 
     document.title = title;
     setMeta("name", "description", description);
     setMeta("property", "og:title", title);
-    setMeta("property", "og:description", SITE_TAGLINE);
+    setMeta("property", "og:description", showComingSoon ? COMING_SOON_DESCRIPTION : SITE_TAGLINE);
     setMeta("property", "og:image", logoUrl);
     setMeta("name", "twitter:image", logoUrl);
-  }, [pathname]);
+  }, [pathname, showComingSoon]);
+}
+
+function ComingSoonPage() {
+  return (
+    <main className="grid min-h-svh place-items-center bg-brand-light px-5 py-12">
+      <section className="w-full max-w-xl rounded-3xl border bg-white px-6 py-12 text-center shadow-soft sm:px-12 sm:py-16">
+        <img src={logoUrl} alt="" className="mx-auto h-16 w-auto object-contain sm:h-20" />
+        <p className="mt-5 font-display text-base font-bold text-brand-dark">
+          Shivrudra Graphics Pvt Ltd
+        </p>
+        <h1 className="mt-6 text-gradient-brand text-5xl leading-tight font-black sm:text-7xl">
+          Coming Soon
+        </h1>
+        <p className="mt-4 text-muted-foreground">{COMING_SOON_DESCRIPTION}</p>
+        <a
+          href={`mailto:${CONTACT.email}`}
+          className="mt-8 inline-flex rounded-full bg-brand-maroon px-5 py-3 text-sm font-bold text-white hover:bg-brand-dark focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-maroon"
+        >
+          {CONTACT.email}
+        </a>
+      </section>
+    </main>
+  );
 }
 
 function NotFoundPage() {
@@ -112,7 +142,10 @@ function CurrentPage({ pathname }: { pathname: string }) {
 
 export function App() {
   const pathname = usePathname();
-  usePageMeta(pathname);
+  const showComingSoon = SHOW_COMING_SOON && pathname === "/";
+  usePageMeta(pathname, showComingSoon);
+
+  if (showComingSoon) return <ComingSoonPage />;
 
   const navigate = (path: string) => {
     window.history.pushState({}, "", path);
